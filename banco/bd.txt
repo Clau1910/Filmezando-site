@@ -1,0 +1,55 @@
+-- Criar banco de dados
+CREATE DATABASE Filmezando;
+USE Filmezando;
+
+-- Tabela de filmes
+CREATE TABLE filmes (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  titulo VARCHAR(100),
+  genero VARCHAR(50),
+  ano INT,
+  classificacao FLOAT,
+  favorito BOOLEAN DEFAULT FALSE,
+  capa VARCHAR(100) -- nome do arquivo da imagem
+);
+
+-- Tabela de séries
+CREATE TABLE series (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  titulo VARCHAR(100),
+  genero VARCHAR(50),
+  ano INT,
+  classificacao FLOAT,
+  favorito BOOLEAN DEFAULT FALSE,
+  capa VARCHAR(100)
+);
+
+-- Tabela de desenhos
+CREATE TABLE desenhos (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  titulo VARCHAR(100),
+  genero VARCHAR(50),
+  ano INT,
+  classificacao FLOAT,
+  favorito BOOLEAN DEFAULT FALSE,
+  capa VARCHAR(100)
+);
+
+-- Inserir exemplos de filmes
+INSERT INTO filmes (titulo, genero, ano, classificacao, favorito, capa) VALUES
+('Inception', 'Ficção Científica', 2010, 8.8, TRUE, 'inception.jpg'),
+('O Senhor dos Anéis: A Sociedade do Anel', 'Fantasia', 2001, 8.8, TRUE, 'senhor_dos_aneis.jpg'),
+('Gladiador', 'Ação', 2000, 8.5, FALSE, 'gladiador.jpg');
+
+-- Inserir exemplos de séries
+INSERT INTO series (titulo, genero, ano, classificacao, favorito, capa) VALUES
+('Stranger Things', 'Suspense', 2016, 8.7, TRUE, 'stranger_things.jpg'),
+('The Witcher', 'Fantasia', 2019, 8.2, FALSE, 'the_witcher.jpg'),
+('La Casa de Papel', 'Ação', 2017, 8.3, FALSE, 'la_casa_de_papel.jpg');
+
+-- Inserir exemplos de desenhos
+INSERT INTO desenhos (titulo, genero, ano, classificacao, favorito, capa) VALUES
+('Toy Story', 'Animação', 1995, 8.3, TRUE, 'toy_story.jpg'),
+('Shrek', 'Animação', 2001, 8.1, FALSE, 'shrek.jpg'),
+('Os Incríveis', 'Aventura', 2004, 8.0, FALSE, 'os_incriveis.jpg');
+
