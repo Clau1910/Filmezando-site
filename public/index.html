@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Filmes, Séries e Desenhos</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <button id="theme-toggle" class="theme-toggle">🌙 Modo Escuro</button>
+  <div class="container">
+    <div class="header">
+      <h1>🎬<br>Meus Filmes, Séries e Desenhos Favoritos</h1>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-button active" onclick="showTab('filmes')">Filmes</button>
+      <button class="tab-button" onclick="showTab('series')">Séries</button>
+      <button class="tab-button" onclick="showTab('desenhos')">Desenhos</button>
+    </div>
+
+    <div id="filmes" class="tab-content active">
+      <ul id="lista-filmes"></ul>
+      <h2>Adicionar Novo Filme</h2>
+      <form id="form-filme" enctype="multipart/form-data">
+        <input type="text" id="titulo-filme" placeholder="Qual é o nome?" required>
+        <input type="text" id="genero-filme" placeholder="Qual é o gênero?" required>
+        <input type="number" id="ano-filme" placeholder="Em que ano foi lançado?" required>
+        <input type="file" id="capa-filme" accept="image/*">
+        <button type="submit">Adicionar ao Catálogo</button>
+      </form>
+    </div>
+
+    <div id="series" class="tab-content">
+      <ul id="lista-series"></ul>
+      <h2>Adicionar Nova Série</h2>
+      <form id="form-serie" enctype="multipart/form-data">
+        <input type="text" id="titulo-serie" placeholder="Qual é o nome?" required>
+        <input type="text" id="genero-serie" placeholder="Qual é o gênero?" required>
+        <input type="number" id="ano-serie" placeholder="Em que ano foi lançado?" required>
+        <input type="file" id="capa-serie" accept="image/*">
+        <button type="submit">Adicionar ao Catálogo</button>
+      </form>
+    </div>
+
+    <div id="desenhos" class="tab-content">
+      <ul id="lista-desenhos"></ul>
+      <h2>Adicionar Novo Desenho</h2>
+      <form id="form-desenho" enctype="multipart/form-data">
+        <input type="text" id="titulo-desenho" placeholder="Qual é o nome?" required>
+        <input type="text" id="genero-desenho" placeholder="Qual é o gênero?" required>
+        <input type="number" id="ano-desenho" placeholder="Em que ano foi lançado?" required>
+        <input type="file" id="capa-desenho" accept="image/*">
+        <button type="submit">Adicionar ao Catálogo</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de Edição -->
+  <div id="edit-modal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h2 id="modal-title">Editar Item</h2>
+      <form id="edit-form" enctype="multipart/form-data">
+        <input type="text" id="edit-titulo" placeholder="Título" required>
+        <input type="text" id="edit-genero" placeholder="Gênero" required>
+        <input type="number" id="edit-ano" placeholder="Ano" required>
+        <input type="file" id="edit-capa" accept="image/*">
+        <button type="submit">Salvar</button>
+        <button type="button" onclick="fecharModal()">Cancelar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de Exclusão -->
+  <div id="delete-modal" class="modal">
+    <div class="modal-content">
+      <span class="close-delete">&times;</span>
+      <h2>Confirmar Exclusão</h2>
+      <p id="delete-message">Tem certeza que deseja excluir este item?</p>
+      <div id="delete-form">
+        <button type="button" onclick="confirmarExclusao()">Excluir</button>
+        <button type="button" onclick="fecharModalExclusao()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function showTab(tabName) {
+      const tabs = document.querySelectorAll('.tab-content');
+      tabs.forEach(tab => tab.classList.remove('active'));
+      document.getElementById(tabName).classList.add('active');
+
+      const buttons = document.querySelectorAll('.tab-button');
+      buttons.forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+
+      if (tabName === 'filmes') carregarFilmes();
+      else if (tabName === 'series') carregarSeries();
+      else if (tabName === 'desenhos') carregarDesenhos();
+    }
+
+    async function carregarFilmes() {
+      const res = await fetch('/api/filmes');
+      const filmes = await res.json();
+      const lista = document.getElementById('lista-filmes');
+      lista.innerHTML = '';
+      filmes.forEach(f => {
+        const li = document.createElement('li');
+        li.innerHTML = `
+          <img src="/uploads/${f.capa}" alt="${f.titulo}" onerror="this.src='https://via.placeholder.com/100x150?text=Imagem+Nao+Encontrada'">
+          <div>
+            <strong>${f.titulo}</strong> (${f.ano}) - <em>${f.genero}</em><br>
+            Classificação: ${f.classificacao || 'N/A'} ${f.favorito ? '⭐ Favorito' : ''}
+          </div>
+          <a href="https://www.google.com/search?q=${encodeURIComponent(f.titulo)}" target="_blank">Buscar no Google</a>
+          <div class="actions">
+            <button onclick="editarFilme(${f.id})">Editar</button>
+            <button onclick="excluirFilme(${f.id})">Excluir</button>
+          </div>
+        `;
+        lista.appendChild(li);
+      });
+    }
+
+    async function carregarSeries() {
+      const res = await fetch('/api/series');
+      const series = await res.json();
+      const lista = document.getElementById('lista-series');
+      lista.innerHTML = '';
+      series.forEach(s => {
+        const li = document.createElement('li');
+        li.innerHTML = `
+          <img src="/uploads/${s.capa}" alt="${s.titulo}" onerror="this.src='https://via.placeholder.com/100x150?text=Imagem+Nao+Encontrada'">
+          <div>
+            <strong>${s.titulo}</strong> (${s.ano}) - <em>${s.genero}</em><br>
+            Classificação: ${s.classificacao || 'N/A'} ${s.favorito ? '⭐ Favorito' : ''}
+          </div>
+          <a href="https://www.google.com/search?q=${encodeURIComponent(s.titulo)}" target="_blank">Buscar no Google</a>
+          <div class="actions">
+            <button onclick="editarSerie(${s.id})">Editar</button>
+            <button onclick="excluirSerie(${s.id})">Excluir</button>
+          </div>
+        `;
+        lista.appendChild(li);
+      });
+    }
+
+    async function carregarDesenhos() {
+      const res = await fetch('/api/desenhos');
+      const desenhos = await res.json();
+      const lista = document.getElementById('lista-desenhos');
+      lista.innerHTML = '';
+      desenhos.forEach(d => {
+        const li = document.createElement('li');
+        li.innerHTML = `
+          <img src="/uploads/${d.capa}" alt="${d.titulo}" onerror="this.src='https://via.placeholder.com/100x150?text=Imagem+Nao+Encontrada'">
+          <div>
+            <strong>${d.titulo}</strong> (${d.ano}) - <em>${d.genero}</em><br>
+            Classificação: ${d.classificacao || 'N/A'} ${d.favorito ? '⭐ Favorito' : ''}
+          </div>
+          <a href="https://www.google.com/search?q=${encodeURIComponent(d.titulo)}" target="_blank">Buscar no Google</a>
+          <div class="actions">
+            <button onclick="editarDesenho(${d.id})">Editar</button>
+            <button onclick="excluirDesenho(${d.id})">Excluir</button>
+          </div>
+        `;
+        lista.appendChild(li);
+      });
+    }
+
+    document.getElementById('form-filme').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData();
+      formData.append('titulo', document.getElementById('titulo-filme').value);
+      formData.append('genero', document.getElementById('genero-filme').value);
+      formData.append('ano', document.getElementById('ano-filme').value);
+      const capa = document.getElementById('capa-filme').files[0];
+      if (capa) formData.append('capa', capa);
+
+      await fetch('/api/filmes', {
+        method: 'POST',
+        body: formData
+      });
+
+      document.getElementById('form-filme').reset();
+      carregarFilmes();
+    });
+
+    document.getElementById('form-serie').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData();
+      formData.append('titulo', document.getElementById('titulo-serie').value);
+      formData.append('genero', document.getElementById('genero-serie').value);
+      formData.append('ano', document.getElementById('ano-serie').value);
+      const capa = document.getElementById('capa-serie').files[0];
+      if (capa) formData.append('capa', capa);
+
+      await fetch('/api/series', {
+        method: 'POST',
+        body: formData
+      });
+
+      document.getElementById('form-serie').reset();
+      carregarSeries();
+    });
+
+    document.getElementById('form-desenho').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData();
+      formData.append('titulo', document.getElementById('titulo-desenho').value);
+      formData.append('genero', document.getElementById('genero-desenho').value);
+      formData.append('ano', document.getElementById('ano-desenho').value);
+      const capa = document.getElementById('capa-desenho').files[0];
+      if (capa) formData.append('capa', capa);
+
+      await fetch('/api/desenhos', {
+        method: 'POST',
+        body: formData
+      });
+
+      document.getElementById('form-desenho').reset();
+      carregarDesenhos();
+    });
+
+    // Variáveis globais para edição
+    let editId = null;
+    let editType = '';
+
+    // Funções de edição
+    async function editarFilme(id) {
+      editId = id;
+      editType = 'filmes';
+      abrirModal(await obterItem('filmes', id));
+    }
+
+    async function editarSerie(id) {
+      editId = id;
+      editType = 'series';
+      abrirModal(await obterItem('series', id));
+    }
+
+    async function editarDesenho(id) {
+      editId = id;
+      editType = 'desenhos';
+      abrirModal(await obterItem('desenhos', id));
+    }
+
+    async function obterItem(tipo, id) {
+      const res = await fetch(`/api/${tipo}/${id}`);
+      return await res.json();
+    }
+
+    function abrirModal(item) {
+      document.getElementById('edit-titulo').value = item.titulo;
+      document.getElementById('edit-genero').value = item.genero;
+      document.getElementById('edit-ano').value = item.ano;
+      document.getElementById('modal-title').textContent = `Editar ${editType === 'filmes' ? 'Filme' : editType === 'series' ? 'Série' : 'Desenho'}`;
+      document.getElementById('edit-modal').style.display = 'block';
+    }
+
+    function fecharModal() {
+      document.getElementById('edit-modal').style.display = 'none';
+      document.getElementById('edit-form').reset();
+      editId = null;
+      editType = '';
+    }
+
+    // Event listeners para o modal
+    document.querySelector('.close').onclick = fecharModal;
+    window.onclick = function(event) {
+      if (event.target == document.getElementById('edit-modal')) {
+        fecharModal();
+      }
+    }
+
+    document.getElementById('edit-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData();
+      formData.append('titulo', document.getElementById('edit-titulo').value);
+      formData.append('genero', document.getElementById('edit-genero').value);
+      formData.append('ano', document.getElementById('edit-ano').value);
+      const capa = document.getElementById('edit-capa').files[0];
+      if (capa) formData.append('capa', capa);
+
+      await fetch(`/api/${editType}/${editId}`, { method: 'PUT', body: formData });
+
+      fecharModal();
+      if (editType === 'filmes') carregarFilmes();
+      else if (editType === 'series') carregarSeries();
+      else if (editType === 'desenhos') carregarDesenhos();
+    });
+
+    // Variáveis globais para exclusão
+    let deleteId = null;
+    let deleteType = '';
+
+    // Funções de exclusão
+    async function excluirFilme(id) {
+      deleteId = id;
+      deleteType = 'filmes';
+      abrirModalExclusao('filme');
+    }
+
+    async function excluirSerie(id) {
+      deleteId = id;
+      deleteType = 'series';
+      abrirModalExclusao('série');
+    }
+
+    async function excluirDesenho(id) {
+      deleteId = id;
+      deleteType = 'desenhos';
+      abrirModalExclusao('desenho');
+    }
+
+    function abrirModalExclusao(tipo) {
+      document.getElementById('delete-message').textContent = `Tem certeza que deseja excluir este ${tipo}?`;
+      document.getElementById('delete-modal').style.display = 'block';
+    }
+
+    function fecharModalExclusao() {
+      document.getElementById('delete-modal').style.display = 'none';
+      deleteId = null;
+      deleteType = '';
+    }
+
+    async function confirmarExclusao() {
+      if (deleteId && deleteType) {
+        await fetch(`/api/${deleteType}/${deleteId}`, { method: 'DELETE' });
+        fecharModalExclusao();
+        if (deleteType === 'filmes') carregarFilmes();
+        else if (deleteType === 'series') carregarSeries();
+        else if (deleteType === 'desenhos') carregarDesenhos();
+      }
+    }
+
+    // Event listeners para o modal de exclusão
+    document.querySelector('.close-delete').onclick = fecharModalExclusao;
+    window.onclick = function(event) {
+      if (event.target == document.getElementById('delete-modal')) {
+        fecharModalExclusao();
+      }
+    }
+
+    // Função para alternar tema
+    function toggleTheme() {
+      const body = document.body;
+      const themeToggle = document.getElementById('theme-toggle');
+
+      if (body.classList.contains('dark-mode')) {
+        body.classList.remove('dark-mode');
+        themeToggle.textContent = '🌙 Modo Escuro';
+        localStorage.setItem('theme', 'light');
+      } else {
+        body.classList.add('dark-mode');
+        themeToggle.textContent = '☀️ Modo Claro';
+        localStorage.setItem('theme', 'dark');
+      }
+    }
+
+    // Carregar tema salvo
+    function loadTheme() {
+      const savedTheme = localStorage.getItem('theme');
+      const themeToggle = document.getElementById('theme-toggle');
+
+      if (savedTheme === 'dark') {
+        document.body.classList.add('dark-mode');
+        themeToggle.textContent = '☀️ Modo Claro';
+      } else {
+        document.body.classList.remove('dark-mode');
+        themeToggle.textContent = '🌙 Modo Escuro';
+      }
+    }
+
+    // Event listener para o botão de tema
+    document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+
+    // Carregar tema ao iniciar
+    loadTheme();
+
+    carregarFilmes(); // Carregar filmes por padrão
+  </script>
+</body>
+</html>
